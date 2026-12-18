@@ -3,6 +3,7 @@ import CatalogView from '@/views/CatalogView.vue';
 import CartView from '@/views/CartView.vue';
 import FavoritesView from '@/views/FavoritesView.vue';
 import OrdersView from '@/views/OrdersView.vue';
+import { useAuthStore } from "@/stores/auth";
 
 const routes = [
   {
@@ -24,6 +25,7 @@ const routes = [
     path: '/orders',
     name: 'orders',
     component: OrdersView,
+    meta: { requiresAuth: true }, // Помечаем маршрут как защищённый
   },
 ];
 
@@ -31,5 +33,16 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
 });
+
+// Глобальный навигационный хук срабатывает перед каждым переходом
+router.beforeEach((to) => {
+  // Инициализируем стор строго внутри функции, когда Pinia уже подключена
+  const authStore = useAuthStore(); 
+
+  // Если маршрут требует авторизации, а пользователь не вошёл - отправляем на главную
+  if(to.meta.requiresAuth && !authStore.isAuthenticated) {
+    return { name: 'catalog' };
+  }
+})
 
 export default router;
